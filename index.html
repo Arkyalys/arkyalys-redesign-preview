@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARKYALYS - Serveur Minecraft PvP Faction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Minecraft:wght@400;700&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @font-face {
+            font-family: 'Minecraft';
+            src: url('https://fonts.cdnfonts.com/css/minecraft-4') format('woff2');
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4aa;
+            --primary-dark: #00a085;
+            --secondary: #7c3aed;
+            --accent: #f59e0b;
+            --dark: #0a0a0f;
+            --darker: #050508;
+            --card-bg: rgba(15, 15, 25, 0.8);
+            --text: #e4e4e7;
+            --text-muted: #a1a1aa;
+            --gradient-1: linear-gradient(135deg, #00d4aa 0%, #7c3aed 100%);
+            --gradient-2: linear-gradient(135deg, #7c3aed 0%, #f59e0b 100%);
+            --glow: 0 0 40px rgba(0, 212, 170, 0.3);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--darker);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(0, 212, 170, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(245, 158, 11, 0.05) 0%, transparent 70%),
+                var(--darker);
+        }
+
+        /* Floating Minecraft Blocks */
+        .floating-blocks {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .block {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #5d8c3d 0%, #3d6b2d 50%, #2d5a1d 100%);
+            border: 2px solid rgba(255,255,255,0.1);
+            animation: floatBlock 20s infinite ease-in-out;
+            opacity: 0.1;
+        }
+
+        .block:nth-child(2) { background: linear-gradient(135deg, #8b6914 0%, #6b4914 50%, #4b3914 100%); }
+        .block:nth-child(3) { background: linear-gradient(135deg, #6b6b6b 0%, #4b4b4b 50%, #2b2b2b 100%); }
+        .block:nth-child(4) { background: linear-gradient(135deg, #4a90d9 0%, #2a70b9 50%, #1a5099 100%); }
+        .block:nth-child(5) { background: linear-gradient(135deg, #9b4dca 0%, #7b2daa 50%, #5b1d8a 100%); }
+
+        @keyframes floatBlock {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.15; }
+            90% { opacity: 0.15; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        nav.scrolled {
+            background: rgba(5, 5, 8, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            letter-spacing: 3px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-1);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            background: var(--gradient-1);
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            color: var(--dark) !important;
+            font-weight: 700;
+        }
+
+        .nav-cta:hover {
+            transform: scale(1.05);
+            box-shadow: var(--glow);
+        }
+
+        .nav-cta::after {
+            display: none !important;
+        }
+
+        .mobile-menu {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 2rem;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+            max-width: 900px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(124, 58, 237, 0.2);
+            border: 1px solid rgba(124, 58, 237, 0.5);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: var(--secondary);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .hero-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(3rem, 10vw, 7rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .hero-title .highlight {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            margin-bottom: 3rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease 0.6s both;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: var(--dark);
+            box-shadow: 0 10px 40px rgba(0, 212, 170, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(0, 212, 170, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(0, 212, 170, 0.1);
+        }
+
+        /* Server IP Box */
+        .server-ip {
+            margin-top: 3rem;
+            animation: fadeInUp 0.8s ease 0.8s both;
+        }
+
+        .ip-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .ip-box:hover {
+            border-color: var(--primary);
+            box-shadow: var(--glow);
+            transform: scale(1.02);
+        }
+
+        .ip-box i {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .ip-text {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .ip-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ip-address {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .copy-icon {
+            color: var(--text-muted);
+            transition: color 0.3s ease;
+        }
+
+        .ip-box:hover .copy-icon {
+            color: var(--primary);
+        }
+
+        /* Stats Section */
+        .stats {
+            padding: 4rem 2rem;
+            background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
+        }
+
+        .stats-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 212, 170, 0.3);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-1);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+
+        .stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.5rem;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 8rem 2rem;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+
+        .section-tag {
+            display: inline-block;
+            background: rgba(0, 212, 170, 0.1);
+            border: 1px solid rgba(0, 212, 170, 0.3);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 25px;
+            padding: 2.5rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-1);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0, 212, 170, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(0, 212, 170, 0.2) 0%, rgba(124, 58, 237, 0.2) 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .feature-description {
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        /* Gameplay Section */
+        .gameplay {
+            padding: 8rem 2rem;
+            background: linear-gradient(180deg, transparent 0%, rgba(124, 58, 237, 0.05) 50%, transparent 100%);
+        }
+
+        .gameplay-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .gameplay-content h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+        }
+
+        .gameplay-content p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .gameplay-features {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .gameplay-feature {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--card-bg);
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .gameplay-feature:hover {
+            border-color: var(--primary);
+            transform: translateX(10px);
+        }
+
+        .gameplay-feature i {
+            color: var(--primary);
+            font-size: 1.2rem;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 212, 170, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gameplay-visual {
+            position: relative;
+        }
+
+        .gameplay-image {
+            width: 100%;
+            border-radius: 25px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .gameplay-badge {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            background: var(--gradient-2);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+        }
+
+        /* Join Section */
+        .join {
+            padding: 8rem 2rem;
+            position: relative;
+        }
+
+        .join-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 5rem 3rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .join-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--gradient-1);
+            opacity: 0.03;
+        }
+
+        .join h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .join p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .join-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .step {
+            padding: 1.5rem;
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin: 0 auto 1rem;
+        }
+
+        .step h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .step p {
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        /* Community Section */
+        .community {
+            padding: 8rem 2rem;
+        }
+
+        .community-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .community-card {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 2.5rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .community-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--secondary);
+        }
+
+        .community-card.discord {
+            background: linear-gradient(135deg, rgba(88, 101, 242, 0.2) 0%, var(--card-bg) 100%);
+        }
+
+        .community-card.youtube {
+            background: linear-gradient(135deg, rgba(255, 0, 0, 0.1) 0%, var(--card-bg) 100%);
+        }
+
+        .community-card.vote {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, var(--card-bg) 100%);
+        }
+
+        .community-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1.5rem;
+        }
+
+        .community-card.discord .community-icon {
+            background: rgba(88, 101, 242, 0.2);
+            color: #5865F2;
+        }
+
+        .community-card.youtube .community-icon {
+            background: rgba(255, 0, 0, 0.1);
+            color: #FF0000;
+        }
+
+        .community-card.vote .community-icon {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent);
+        }
+
+        .community-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .community-card p {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .community-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .community-card.discord .community-btn {
+            background: #5865F2;
+            color: white;
+        }
+
+        .community-card.youtube .community-btn {
+            background: #FF0000;
+            color: white;
+        }
+
+        .community-card.vote .community-btn {
+            background: var(--accent);
+            color: var(--dark);
+        }
+
+        .community-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        /* Footer */
+        footer {
+            padding: 4rem 2rem 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            background: rgba(0,0,0,0.3);
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .footer-brand .logo {
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .footer-brand p {
+            color: var(--text-muted);
+            max-width: 300px;
+            line-height: 1.7;
+        }
+
+        .footer-links h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 3rem auto 0;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .footer-socials a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-socials a:hover {
+            background: var(--primary);
+            color: var(--dark);
+            transform: translateY(-3px);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--primary);
+            color: var(--dark);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 10000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .gameplay-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .gameplay-visual {
+                order: -1;
+            }
+
+            .footer-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu {
+                display: block;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .join-steps {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--darker);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-dark);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Selection */
+        ::selection {
+            background: var(--primary);
+            color: var(--dark);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation"></div>
+
+    <!-- Floating Blocks -->
+    <div class="floating-blocks">
+        <div class="block" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="block" style="left: 30%; animation-delay: 4s;"></div>
+        <div class="block" style="left: 50%; animation-delay: 8s;"></div>
+        <div class="block" style="left: 70%; animation-delay: 12s;"></div>
+        <div class="block" style="left: 90%; animation-delay: 16s;"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">ARKYALYS</a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#gameplay">Gameplay</a></li>
+                <li><a href="#community">Communaut&eacute;</a></li>
+                <li><a href="https://arkyalys.net/shop" target="_blank">Boutique</a></li>
+                <li><a href="https://arkyalys.net/wiki" target="_blank">Wiki</a></li>
+                <li><a href="#join" class="nav-cta">Rejoindre</a></li>
+            </ul>
+            <div class="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="hero-badge"><i class="fas fa-fire"></i> Version 1.21.4</span>
+            <h1 class="hero-title">
+                L'AVENTURE<br>
+                <span class="highlight">FACTION</span> ULTIME
+            </h1>
+            <p class="hero-subtitle">
+                Rejoins la communaut&eacute; PvP Faction la plus intense de France.
+                Farm, construis ton empire et domine le classement.
+            </p>
+            <div class="hero-buttons">
+                <a href="#join" class="btn btn-primary">
+                    <i class="fas fa-play"></i> Commencer
+                </a>
+                <a href="https://discord.gg/arkyalys" target="_blank" class="btn btn-secondary">
+                    <i class="fab fa-discord"></i> Discord
+                </a>
+            </div>
+            <div class="server-ip">
+                <div class="ip-box" onclick="copyIP()">
+                    <i class="fas fa-server"></i>
+                    <div class="ip-text">
+                        <span class="ip-label">Adresse du serveur</span>
+                        <span class="ip-address">play.arkyalys.net</span>
+                    </div>
+                    <i class="fas fa-copy copy-icon"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-number" id="players-count">0</div>
+                <div class="stat-label">Joueurs Inscrits</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-shield-halved"></i></div>
+                <div class="stat-number" id="factions-count">0</div>
+                <div class="stat-label">Factions Actives</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-swords"></i></div>
+                <div class="stat-number" id="pvp-count">0</div>
+                <div class="stat-label">Combats PvP</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Uptime Serveur</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="section-header">
+            <span class="section-tag">Fonctionnalit&eacute;s</span>
+            <h2 class="section-title">Un Gameplay Unique</h2>
+            <p class="section-subtitle">
+                D&eacute;couvre les fonctionnalit&eacute;s qui font d'Arkyalys le serveur faction de r&eacute;f&eacute;rence
+            </p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-sword"></i></div>
+                <h3 class="feature-title">PvP Intense</h3>
+                <p class="feature-description">
+                    Syst&egrave;me de combat optimis&eacute; avec des ar&egrave;nes d&eacute;di&eacute;es, des kits personnalis&eacute;s
+                    et des classements comp&eacute;titifs pour les meilleurs combattants.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-castle"></i></div>
+                <h3 class="feature-title">Factions &Eacute;volu&eacute;es</h3>
+                <p class="feature-description">
+                    Cr&eacute;e ta faction, recrute des membres, d&eacute;clare des guerres et
+                    contr&ocirc;le des territoires strat&eacute;giques sur la map.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-coins"></i></div>
+                <h3 class="feature-title">&Eacute;conomie Farm2Win</h3>
+                <p class="feature-description">
+                    Un syst&egrave;me &eacute;conomique &eacute;quilibr&eacute; o&ugrave; seul ton farming et ton skill
+                    d&eacute;terminent ta r&eacute;ussite. Pas de pay-to-win.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-pickaxe"></i></div>
+                <h3 class="feature-title">Mines Priv&eacute;es</h3>
+                <p class="feature-description">
+                    Acc&egrave;de &agrave; ta propre mine priv&eacute;e avec des ressources exclusives
+                    et des bonus de farming uniques.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-trophy"></i></div>
+                <h3 class="feature-title">Events R&eacute;guliers</h3>
+                <p class="feature-description">
+                    Participe &agrave; des &eacute;v&eacute;nements quotidiens : KOTH, Outpost,
+                    Envoys et bien plus avec des r&eacute;compenses exceptionnelles.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-scroll"></i></div>
+                <h3 class="feature-title">Qu&ecirc;tes & M&eacute;tiers</h3>
+                <p class="feature-description">
+                    13 m&eacute;tiers &agrave; ma&icirc;triser et des centaines de qu&ecirc;tes pour
+                    d&eacute;bloquer des bonus permanents et des objets rares.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gameplay Section -->
+    <section class="gameplay" id="gameplay">
+        <div class="gameplay-container">
+            <div class="gameplay-content">
+                <h2>Domine le <span class="highlight">Classement</span></h2>
+                <p>
+                    Sur Arkyalys, chaque action compte. Farm des ressources, am&eacute;liore ta base,
+                    &eacute;quipe-toi des meilleures armures et affronte les autres factions pour
+                    grimper au sommet du classement.
+                </p>
+                <div class="gameplay-features">
+                    <div class="gameplay-feature">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Classement FactionTop en temps r&eacute;el</span>
+                    </div>
+                    <div class="gameplay-feature">
+                        <i class="fas fa-gem"></i>
+                        <span>R&eacute;compenses hebdomadaires pour le Top 10</span>
+                    </div>
+                    <div class="gameplay-feature">
+                        <i class="fas fa-shield"></i>
+                        <span>Syst&egrave;me de protection anti-raid &eacute;quilibr&eacute;</span>
+                    </div>
+                    <div class="gameplay-feature">
+                        <i class="fas fa-users-gear"></i>
+                        <span>Staff actif et &eacute;v&eacute;nements communautaires</span>
+                    </div>
+                </div>
+                <a href="#join" class="btn btn-primary" style="margin-top: 2rem;">
+                    <i class="fas fa-rocket"></i> Rejoindre maintenant
+                </a>
+            </div>
+            <div class="gameplay-visual">
+                <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&h=600&fit=crop"
+                     alt="Gameplay" class="gameplay-image">
+                <div class="gameplay-badge">
+                    <i class="fas fa-fire"></i> Farm2Win
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Join Section -->
+    <section class="join" id="join">
+        <div class="join-container">
+            <h2>Pr&ecirc;t &agrave; <span class="highlight">Rejoindre</span> ?</h2>
+            <p>Suis ces 3 &eacute;tapes simples pour commencer ton aventure</p>
+            <div class="join-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h4>T&eacute;l&eacute;charge Minecraft</h4>
+                    <p>Version Java 1.21.4</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h4>Ajoute le serveur</h4>
+                    <p>play.arkyalys.net</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h4>Joue !</h4>
+                    <p>Cr&eacute;e ta faction</p>
+                </div>
+            </div>
+            <div class="ip-box" onclick="copyIP()" style="display: inline-flex;">
+                <i class="fas fa-server"></i>
+                <div class="ip-text">
+                    <span class="ip-label">Clique pour copier</span>
+                    <span class="ip-address">play.arkyalys.net</span>
+                </div>
+                <i class="fas fa-copy copy-icon"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community Section -->
+    <section class="community" id="community">
+        <div class="section-header">
+            <span class="section-tag">Communaut&eacute;</span>
+            <h2 class="section-title">Rejoins-Nous</h2>
+            <p class="section-subtitle">
+                Fais partie d'une communaut&eacute; active et passionn&eacute;e
+            </p>
+        </div>
+        <div class="community-grid">
+            <div class="community-card discord">
+                <div class="community-icon">
+                    <i class="fab fa-discord"></i>
+                </div>
+                <h3>Discord</h3>
+                <p>Rejoins notre serveur Discord pour discuter, trouver une faction et participer aux events.</p>
+                <a href="https://discord.gg/arkyalys" target="_blank" class="community-btn">
+                    <i class="fab fa-discord"></i> Rejoindre
+                </a>
+            </div>
+            <div class="community-card youtube">
+                <div class="community-icon">
+                    <i class="fab fa-youtube"></i>
+                </div>
+                <h3>YouTube</h3>
+                <p>Suis les aventures sur la cha&icirc;ne officielle @RayniseG et d&eacute;couvre les highlights.</p>
+                <a href="https://youtube.com/@RayniseG" target="_blank" class="community-btn">
+                    <i class="fab fa-youtube"></i> S'abonner
+                </a>
+            </div>
+            <div class="community-card vote">
+                <div class="community-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h3>Vote</h3>
+                <p>Vote pour le serveur et gagne des r&eacute;compenses exclusives chaque jour !</p>
+                <a href="https://arkyalys.net/vote" target="_blank" class="community-btn">
+                    <i class="fas fa-star"></i> Voter
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="#" class="logo">ARKYALYS</a>
+                <p>
+                    Le serveur Minecraft PvP Faction Farm2Win de r&eacute;f&eacute;rence.
+                    Rejoins des milliers de joueurs et &eacute;cris ta l&eacute;gende.
+                </p>
+            </div>
+            <div class="footer-links">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#gameplay">Gameplay</a></li>
+                    <li><a href="#community">Communaut&eacute;</a></li>
+                    <li><a href="#join">Rejoindre</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Ressources</h4>
+                <ul>
+                    <li><a href="https://arkyalys.net/shop" target="_blank">Boutique</a></li>
+                    <li><a href="https://arkyalys.net/wiki" target="_blank">Wiki</a></li>
+                    <li><a href="https://arkyalys.net/vote" target="_blank">Vote</a></li>
+                    <li><a href="https://arkyalys.net/rules" target="_blank">R&egrave;glement</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>L&eacute;gal</h4>
+                <ul>
+                    <li><a href="https://arkyalys.net/cgu" target="_blank">CGU</a></li>
+                    <li><a href="https://arkyalys.net/cgv" target="_blank">CGV</a></li>
+                    <li><a href="https://arkyalys.net/mentions" target="_blank">Mentions l&eacute;gales</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Arkyalys. Tous droits r&eacute;serv&eacute;s. Non affili&eacute; &agrave; Mojang.</p>
+            <div class="footer-socials">
+                <a href="https://discord.gg/arkyalys" target="_blank"><i class="fab fa-discord"></i></a>
+                <a href="https://youtube.com/@RayniseG" target="_blank"><i class="fab fa-youtube"></i></a>
+                <a href="https://twitter.com/arkyalys" target="_blank"><i class="fab fa-twitter"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check"></i> IP copi&eacute;e !
+    </div>
+
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Copy IP function
+        function copyIP() {
+            navigator.clipboard.writeText('play.arkyalys.net');
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // Animated counters
+        function animateCounter(element, target, duration = 2000) {
+            let start = 0;
+            const increment = target / (duration / 16);
+            const counter = setInterval(() => {
+                start += increment;
+                if (start >= target) {
+                    element.textContent = target.toLocaleString();
+                    clearInterval(counter);
+                } else {
+                    element.textContent = Math.floor(start).toLocaleString();
+                }
+            }, 16);
+        }
+
+        // Intersection Observer for counters
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounter(document.getElementById('players-count'), 2847);
+                    animateCounter(document.getElementById('factions-count'), 156);
+                    animateCounter(document.getElementById('pvp-count'), 48392);
+                    statsObserver.disconnect();
+                }
+            });
+        }, { threshold: 0.5 });
+
+        statsObserver.observe(document.querySelector('.stats'));
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Parallax effect on floating blocks
+        document.addEventListener('mousemove', (e) => {
+            const blocks = document.querySelectorAll('.block');
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+
+            blocks.forEach((block, index) => {
+                const speed = (index + 1) * 0.5;
+                block.style.transform = `translate(${x * speed * 20}px, ${y * speed * 20}px)`;
+            });
+        });
+
+        // Add fade-in animation to elements on scroll
+        const fadeElements = document.querySelectorAll('.feature-card, .stat-card, .community-card');
+        const fadeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        fadeElements.forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s ease';
+            fadeObserver.observe(el);
+        });
+    </script>
+</body>
+</html>
